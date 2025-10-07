@@ -1,0 +1,56 @@
+PS C:\Users\USER\Downloads\lms1\lms1> npm run dev
+
+> license-procurement-system@1.0.0 dev
+> tsx server/index.ts
+
+✅ Connected to MySQL database (phpMyAdmin)
+   Host: localhost:3306
+   Database: cybaemtechin_lms
+🚀 Server running on http://0.0.0.0:5013
+📊 API endpoints available at http://0.0.0.0:5013/lms/api
+Get licenses error: Error: Table 'cybaemtechin_lms.licenses' doesn't exist
+    at PromisePool.execute (C:\Users\USER\Downloads\lms1\lms1\node_modules\mysql2\lib\promise\pool.js:54:22)
+    at file:///C:/Users/USER/Downloads/lms1/lms1/server/index.ts:1:3610
+    at Layer.handleRequest (C:\Users\USER\Downloads\lms1\lms1\node_modules\router\lib\layer.js:152:17)
+    at next (C:\Users\USER\Downloads\lms1\lms1\node_modules\router\lib\route.js:157:13)
+    at Route.dispatch (C:\Users\USER\Downloads\lms1\lms1\node_modules\router\lib\route.js:117:3)
+    at handle (C:\Users\USER\Downloads\lms1\lms1\node_modules\router\index.js:435:11)
+    at Layer.handleRequest (C:\Users\USER\Downloads\lms1\lms1\node_modules\router\lib\layer.js:152:17)
+    at C:\Users\USER\Downloads\lms1\lms1\node_modules\router\index.js:295:15
+    at processParams (C:\Users\USER\Downloads\lms1\lms1\node_modules\router\index.js:582:12)
+    at next (C:\Users\USER\Downloads\lms1\lms1\node_modules\router\index.js:291:5)
+    at urlencodedParser (C:\Users\USER\Downloads\lms1\lms1\node_modules\body-parser\lib\types\urlencoded.js:68:7)      
+    at Layer.handleRequest (C:\Users\USER\Downloads\lms1\lms1\node_modules\router\lib\layer.js:152:17)
+    at trimPrefix (C:\Users\USER\Downloads\lms1\lms1\node_modules\router\index.js:342:13)
+    at C:\Users\USER\Downloads\lms1\lms1\node_modules\router\index.js:297:9
+    at processParams (C:\Users\USER\Downloads\lms1\lms1\node_modules\router\index.js:582:12)
+    at next (C:\Users\USER\Downloads\lms1\lms1\node_modules\router\index.js:291:5)
+    at jsonParser (C:\Users\USER\Downloads\lms1\lms1\node_modules\body-parser\lib\types\json.js:100:7)
+    at Layer.handleRequest (C:\Users\USER\Downloads\lms1\lms1\node_modules\router\lib\layer.js:152:17)
+    at trimPrefix (C:\Users\USER\Downloads\lms1\lms1\node_modules\router\index.js:342:13)
+    at C:\Users\USER\Downloads\lms1\lms1\node_modules\router\index.js:297:9
+    at processParams (C:\Users\USER\Downloads\lms1\lms1\node_modules\router\index.js:582:12)
+    at next (C:\Users\USER\Downloads\lms1\lms1\node_modules\router\index.js:291:5)
+    at cors (C:\Users\USER\Downloads\lms1\lms1\node_modules\cors\lib\index.js:188:7)
+    at C:\Users\USER\Downloads\lms1\lms1\node_modules\cors\lib\index.js:224:17
+    at originCallback (C:\Users\USER\Downloads\lms1\lms1\node_modules\cors\lib\index.js:214:15)
+    at C:\Users\USER\Downloads\lms1\lms1\node_modules\cors\lib\index.js:219:13
+    at optionsCallback (C:\Users\USER\Downloads\lms1\lms1\node_modules\cors\lib\index.js:199:9)
+    at corsMiddleware (C:\Users\USER\Downloads\lms1\lms1\node_modules\cors\lib\index.js:204:7)
+    at Layer.handleRequest (C:\Users\USER\Downloads\lms1\lms1\node_modules\router\lib\layer.js:152:17)
+    at trimPrefix (C:\Users\USER\Downloads\lms1\lms1\node_modules\router\index.js:342:13)
+    at C:\Users\USER\Downloads\lms1\lms1\node_modules\router\index.js:297:9
+    at processParams (C:\Users\USER\Downloads\lms1\lms1\node_modules\router\index.js:582:12)
+    at next (C:\Users\USER\Downloads\lms1\lms1\node_modules\router\index.js:291:5)
+    at Function.handle (C:\Users\USER\Downloads\lms1\lms1\node_modules\router\index.js:186:3)
+    at Function.handle (C:\Users\USER\Downloads\lms1\lms1\node_modules\express\lib\application.js:177:15)
+    at Server.app (C:\Users\USER\Downloads\lms1\lms1\node_modules\express\lib\express.js:38:9)
+    at Server.emit (node:events:517:28)
+    at parserOnIncoming (node:_http_server:1130:12)
+    at HTTPParser.parserOnHeadersComplete (node:_http_common:119:17) {
+  code: 'ER_NO_SUCH_TABLE',
+  errno: 1146,
+  sql: 'SELECT * FROM licenses ORDER BY created_at DESC',
+  sqlState: '42S02',
+  sqlMessage: "Table 'cybaemtechin_lms.licenses' doesn't exist"
+}

@@ -1,0 +1,75 @@
+modules = ["nodejs-20", "php-8.2", "web", "postgresql-16"]
+[agent]
+expertMode = true
+
+[nix]
+channel = "stable-25_05"
+
+[deployment]
+deploymentTarget = "autoscale"
+run = ["npm", "run", "start"]
+build = ["npm", "run", "build"]
+
+[workflows]
+runButton = "Project"
+
+[[workflows.workflow]]
+name = "Project"
+mode = "parallel"
+author = "agent"
+
+[[workflows.workflow.tasks]]
+task = "workflow.run"
+args = "Start application"
+
+[[workflows.workflow]]
+name = "Start application"
+author = "agent"
+
+[workflows.workflow.metadata]
+outputType = "webview"
+
+[[workflows.workflow.tasks]]
+task = "shell.exec"
+args = "npm run dev"
+waitForPort = 5000
+
+[[ports]]
+localPort = 5000
+externalPort = 80
+
+[[ports]]
+localPort = 5011
+externalPort = 80
+
+[[ports]]
+localPort = 5012
+externalPort = 5012
+
+[[ports]]
+localPort = 5013
+externalPort = 80
+
+[[ports]]
+localPort = 36053
+externalPort = 3002
+
+[[ports]]
+localPort = 36341
+externalPort = 3003
+
+[[ports]]
+localPort = 40891
+externalPort = 5000
+
+[[ports]]
+localPort = 44001
+externalPort = 3000
+
+[[ports]]
+localPort = 45061
+externalPort = 4200
+
+[[ports]]
+localPort = 46501
+externalPort = 3001

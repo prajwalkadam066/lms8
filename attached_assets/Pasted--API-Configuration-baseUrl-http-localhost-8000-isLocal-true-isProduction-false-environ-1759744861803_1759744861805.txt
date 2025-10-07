@@ -1,0 +1,59 @@
+🌐 API Configuration: {baseUrl: 'http://localhost:8000', isLocal: true, isProduction: false, environment: 'Development'}baseUrl: "http://localhost:8000"environment: "Development"isLocal: trueisProduction: false[[Prototype]]: Object
+hook.js:608  <Router basename="/lms"> is not able to match the URL "/" because it does not start with the basename, so the <Router> won't render anything. Error Component Stack
+    at Router (components.tsx:421:13)
+    at BrowserRouter (index.tsx:789:3)
+    at App (<anonymous>)
+overrideMethod @ hook.js:608
+warning @ history.ts:501
+Router @ components.tsx:482
+renderWithHooks @ react-dom.development.js:15486
+mountIndeterminateComponent @ react-dom.development.js:20103
+beginWork @ react-dom.development.js:21626
+beginWork$1 @ react-dom.development.js:27465
+performUnitOfWork @ react-dom.development.js:26596
+workLoopSync @ react-dom.development.js:26505
+renderRootSync @ react-dom.development.js:26473
+performConcurrentWorkOnRoot @ react-dom.development.js:25777
+workLoop @ scheduler.development.js:266
+flushWork @ scheduler.development.js:239
+performWorkUntilDeadline @ scheduler.development.js:533
+hook.js:600  <Router basename="/lms"> is not able to match the URL "/" because it does not start with the basename, so the <Router> won't render anything. Error Component Stack
+    at Router (components.tsx:421:13)
+    at BrowserRouter (index.tsx:789:3)
+    at App (<anonymous>)
+overrideMethod @ hook.js:600
+warning @ history.ts:501
+Router @ components.tsx:482
+renderWithHooks @ react-dom.development.js:15486
+mountIndeterminateComponent @ react-dom.development.js:20174
+beginWork @ react-dom.development.js:21626
+beginWork$1 @ react-dom.development.js:27465
+performUnitOfWork @ react-dom.development.js:26596
+workLoopSync @ react-dom.development.js:26505
+renderRootSync @ react-dom.development.js:26473
+performConcurrentWorkOnRoot @ react-dom.development.js:25777
+workLoop @ scheduler.development.js:266
+flushWork @ scheduler.development.js:239
+performWorkUntilDeadline @ scheduler.development.js:533
+hook.js:608  ⚠️ React Router Future Flag Warning: React Router will begin wrapping state updates in `React.startTransition` in v7. You can use the `v7_startTransition` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_starttransition. Error Component Stack
+    at BrowserRouter (index.tsx:789:3)
+    at App (<anonymous>)
+overrideMethod @ hook.js:608
+warnOnce @ deprecations.ts:9
+logDeprecation @ deprecations.ts:14
+logV6DeprecationWarnings @ deprecations.ts:26
+(anonymous) @ index.tsx:816
+commitHookEffectListMount @ react-dom.development.js:23189
+commitPassiveMountOnFiber @ react-dom.development.js:24965
+commitPassiveMountEffects_complete @ react-dom.development.js:24930
+commitPassiveMountEffects_begin @ react-dom.development.js:24917
+commitPassiveMountEffects @ react-dom.development.js:24905
+flushPassiveEffectsImpl @ react-dom.development.js:27078
+flushPassiveEffects @ react-dom.development.js:27023
+(anonymous) @ react-dom.development.js:26808
+workLoop @ scheduler.development.js:266
+flushWork @ scheduler.development.js:239
+performWorkUntilDeadline @ scheduler.development.js:533
+hook.js:608  ⚠️ React Router Future Flag Warning: Relative route resolution within Splat routes is changing in v7. You can use the `v7_relativeSplatPath` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_relativesplatpath. Error Component Stack
+    at BrowserRouter (index.tsx:789:3)
+    at App (<anonymous>)

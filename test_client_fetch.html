@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Test Client Fetch</title>
+</head>
+<body>
+    <h1>Testing Client API Fetch</h1>
+    <button onclick="testFetch()">Test Fetch Clients</button>
+    <div id="result"></div>
+
+    <script>
+        async function testFetch() {
+            const resultDiv = document.getElementById('result');
+            try {
+                console.log('Starting fetch...');
+                resultDiv.innerHTML = 'Fetching...';
+                
+                const response = await fetch('https://cybaemtech.net/lms/api/clients.php', {
+                    method: 'GET',
+                    credentials: 'include',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                });
+                
+                console.log('Response status:', response.status);
+                console.log('Response headers:', response.headers);
+                
+                const data = await response.json();
+                console.log('Response data:', data);
+                
+                if (!response.ok) {
+                    throw new Error(data.error || 'Failed to fetch');
+                }
+                
+                const clients = data.data || [];
+                console.log('Clients array:', clients);
+                console.log('Number of clients:', clients.length);
+                
+                let html = `<h3>Success! Found ${clients.length} clients:</h3>`;
+                clients.forEach((client, index) => {
+                    html += `<p>${index + 1}. ID: ${client.id}, Name: ${client.name}</p>`;
+                });
+                
+                resultDiv.innerHTML = html;
+                
+            } catch (error) {
+                console.error('Error:', error);
+                resultDiv.innerHTML = `<p style="color: red;">Error: ${error.message}</p>`;
+            }
+        }
+    </script>
+</body>
+</html>

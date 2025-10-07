@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test Manage License Modal</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+            background-color: #f5f5f5;
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .license-card {
+            border: 1px solid #ddd;
+            margin: 10px 0;
+            padding: 15px;
+            border-radius: 5px;
+            background: #f9f9f9;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .btn {
+            padding: 8px 16px;
+            background: #007bff;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+        .btn:hover {
+            background: #0056b3;
+        }
+        .error {
+            color: red;
+            background-color: #ffe6e6;
+            padding: 10px;
+            border-radius: 5px;
+            margin: 10px 0;
+        }
+        .loading {
+            text-align: center;
+            padding: 20px;
+            color: #666;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Test Manage License Modal</h1>
+        <p>This page will fetch license data and provide buttons to test the Manage License modal.</p>
+        
+        <button onclick="fetchLicenses()" class="btn">Load Licenses</button>
+        
+        <div id="loading" class="loading" style="display: none;">Loading licenses...</div>
+        <div id="error" class="error" style="display: none;"></div>
+        <div id="licenses"></div>
+    </div>
+
+    <script>
+        let licensesData = [];
+        
+        async function fetchLicenses() {
+            const loadingEl = document.getElementById('loading');
+            const errorEl = document.getElementById('error');
+            const licensesEl = document.getElementById('licenses');
+            
+            loadingEl.style.display = 'block';
+            errorEl.style.display = 'none';
+            licensesEl.innerHTML = '';
+            
+            try {
+                const response = await fetch('/api/licenses.php', {
+                    method: 'GET',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                });
+                
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+                
+                const data = await response.json();
+                console.log('Licenses API Response:', data);
+                
+                if (!data.success) {
+                    throw new Error(data.error || 'API returned error');
+                }
+                
+                licensesData = data.data || [];
+                displayLicenses(licensesData);
+                
+            } catch (error) {
+                console.error('Error fetching licenses:', error);
+                errorEl.textContent = `Error: ${error.message}`;
+                errorEl.style.display = 'block';
+            } finally {
+                loadingEl.style.display = 'none';
+            }
+        }
+        
+        function displayLicenses(licenses) {
+            const licensesEl = document.getElementById('licenses');
+            
+            if (!licenses || licenses.length === 0) {
+                licensesEl.innerHTML = '<p>No licenses found.</p>';
+                return;
+            }
+            
+            let html = `<h2>Available Licenses (${licenses.length}):</h2>`;
+            
+            licenses.forEach((license) => {
+                html += `
+                    <div class="license-card">
+                        <div>
+                            <strong>${license.tool_name || 'Unknown Tool'}</strong><br>
+                            <small>ID: ${license.id} | Cost: ${license.cost_per_user} | Qty: ${license.quantity}</small><br>
+                            <small>Total Cost: ${license.total_cost || 'N/A'} | Total Cost INR: ${license.total_cost_inr || 'N/A'}</small>
+                        </div>
+                        <button onclick="testManageLicense('${license.id}')" class="btn">
+                            Manage License
+                        </button>
+                    </div>
+                `;
+            });
+            
+            licensesEl.innerHTML = html;
+        }
+        
+        async function testManageLicense(licenseId) {
+            console.log('Testing Manage License for ID:', licenseId);
+            
+            // Find the license data
+            const license = licensesData.find(l => l.id === licenseId);
+            if (!license) {
+                console.error('License not found:', licenseId);
+                return;
+            }
+            
+            console.log('License Data for Modal:', license);
+            
+            // Show detailed license information in console for debugging
+            console.log('=== DETAILED LICENSE INFO ===');
+            console.log('ID:', license.id);
+            console.log('Tool Name:', license.tool_name);
+            console.log('Cost per User:', license.cost_per_user);
+            console.log('Quantity:', license.quantity);
+            console.log('Currency Code:', license.currency_code);
+            console.log('Total Cost:', license.total_cost);
+            console.log('Total Cost INR:', license.total_cost_inr);
+            console.log('Original Amount:', license.original_amount);
+            console.log('Calculated Total (cost * qty):', (license.cost_per_user || 0) * (license.quantity || 1));
+            console.log('=== END DETAILED INFO ===');
+            
+            // Simulate what the modal would calculate
+            const currency = license.currency_code || 'INR';
+            let totalInr = 0;
+            let totalUsd = 0;
+            
+            if (currency === 'INR') {
+                if (license.total_cost_inr && license.total_cost_inr > 0) {
+                    totalInr = license.total_cost_inr;
+                } else if (license.total_cost && license.total_cost > 0) {
+                    totalInr = license.total_cost;
+                } else {
+                    totalInr = license.cost_per_user * license.quantity;
+                }
+                totalUsd = totalInr * 0.012;
+            } else {
+                if (license.total_cost && license.total_cost > 0) {
+                    totalUsd = license.total_cost;
+                } else {
+                    totalUsd = license.cost_per_user * license.quantity;
+                }
+                totalInr = totalUsd * 83.0;
+            }
+            
+            console.log('=== MODAL CALCULATION RESULTS ===');
+            console.log('Currency:', currency);
+            console.log('Calculated Total INR:', totalInr);
+            console.log('Calculated Total USD:', totalUsd);
+            console.log('Formatted INR:', formatCurrency(totalInr, 'INR'));
+            console.log('Formatted USD:', formatCurrency(totalUsd, 'USD'));
+            console.log('=== END CALCULATION RESULTS ===');
+            
+            alert(`License ${licenseId} calculation complete. Check console for details.`);
+        }
+        
+        function formatCurrency(amount, currency = 'INR') {
+            if (currency === 'INR') {
+                return new Intl.NumberFormat('en-IN', {
+                    style: 'currency',
+                    currency: 'INR',
+                    minimumFractionDigits: 0,
+                    maximumFractionDigits: 0,
+                }).format(amount);
+            }
+            return new Intl.NumberFormat('en-US', {
+                style: 'currency',
+                currency: 'USD',
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2,
+            }).format(amount);
+        }
+        
+        // Auto-load licenses when page loads
+        window.addEventListener('load', fetchLicenses);
+    </script>
+</body>
+</html>

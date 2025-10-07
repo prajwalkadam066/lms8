@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Debug License Data</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+            background-color: #f5f5f5;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .license-item {
+            border: 1px solid #ddd;
+            margin: 10px 0;
+            padding: 15px;
+            border-radius: 5px;
+            background: #f9f9f9;
+        }
+        .license-item h3 {
+            margin: 0 0 10px 0;
+            color: #333;
+        }
+        .field {
+            margin: 5px 0;
+            padding: 3px 0;
+        }
+        .field strong {
+            display: inline-block;
+            width: 150px;
+            color: #666;
+        }
+        .highlight {
+            background-color: #fff3cd;
+            padding: 2px 4px;
+            border-radius: 3px;
+        }
+        .error {
+            color: red;
+            background-color: #ffe6e6;
+            padding: 10px;
+            border-radius: 5px;
+            margin: 10px 0;
+        }
+        .loading {
+            text-align: center;
+            padding: 20px;
+            color: #666;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Debug License Data - Check Total Cost Values</h1>
+        <button onclick="fetchLicenseData()" style="padding: 10px 20px; background: #007bff; color: white; border: none; border-radius: 5px; cursor: pointer;">
+            Refresh License Data
+        </button>
+        
+        <div id="loading" class="loading" style="display: none;">Loading license data...</div>
+        <div id="error" class="error" style="display: none;"></div>
+        <div id="results"></div>
+    </div>
+
+    <script>
+        async function fetchLicenseData() {
+            const loadingEl = document.getElementById('loading');
+            const errorEl = document.getElementById('error');
+            const resultsEl = document.getElementById('results');
+            
+            // Clear previous results
+            errorEl.style.display = 'none';
+            resultsEl.innerHTML = '';
+            loadingEl.style.display = 'block';
+            
+            try {
+                console.log('Fetching license data from API...');
+                
+                const response = await fetch('/api/licenses.php', {
+                    method: 'GET',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                });
+                
+                console.log('Response status:', response.status);
+                
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+                
+                const data = await response.json();
+                console.log('API Response:', data);
+                
+                if (!data.success) {
+                    throw new Error(data.error || 'API returned error');
+                }
+                
+                displayLicenseData(data.data || []);
+                
+            } catch (error) {
+                console.error('Error fetching license data:', error);
+                errorEl.textContent = `Error: ${error.message}`;
+                errorEl.style.display = 'block';
+            } finally {
+                loadingEl.style.display = 'none';
+            }
+        }
+        
+        function displayLicenseData(licenses) {
+            const resultsEl = document.getElementById('results');
+            
+            if (!licenses || licenses.length === 0) {
+                resultsEl.innerHTML = '<p>No license data found.</p>';
+                return;
+            }
+            
+            let html = `<h2>Found ${licenses.length} licenses:</h2>`;
+            
+            licenses.forEach((license, index) => {
+                html += `
+                    <div class="license-item">
+                        <h3>License ${index + 1}: ${license.tool_name || 'Unknown Tool'}</h3>
+                        
+                        <div class="field">
+                            <strong>ID:</strong> ${license.id || 'N/A'}
+                        </div>
+                        
+                        <div class="field">
+                            <strong>Cost per User:</strong> ${license.cost_per_user || 'N/A'}
+                        </div>
+                        
+                        <div class="field">
+                            <strong>Quantity:</strong> ${license.quantity || 'N/A'}
+                        </div>
+                        
+                        <div class="field">
+                            <strong>Currency Code:</strong> <span class="highlight">${license.currency_code || 'N/A'}</span>
+                        </div>
+                        
+                        <div class="field">
+                            <strong>Total Cost:</strong> <span class="highlight">${license.total_cost || 'N/A'}</span>
+                        </div>
+                        
+                        <div class="field">
+                            <strong>Total Cost INR:</strong> <span class="highlight">${license.total_cost_inr || 'N/A'}</span>
+                        </div>
+                        
+                        <div class="field">
+                            <strong>Original Amount:</strong> <span class="highlight">${license.original_amount || 'N/A'}</span>
+                        </div>
+                        
+                        <div class="field">
+                            <strong>Client ID:</strong> ${license.client_id || 'N/A'}
+                        </div>
+                        
+                        <div class="field">
+                            <strong>Make:</strong> ${license.make || 'N/A'}
+                        </div>
+                        
+                        <div class="field">
+                            <strong>Model:</strong> ${license.model || 'N/A'}
+                        </div>
+                        
+                        <div class="field">
+                            <strong>Version:</strong> ${license.version || 'N/A'}
+                        </div>
+                        
+                        <div class="field">
+                            <strong>Vendor:</strong> ${license.vendor || 'N/A'}
+                        </div>
+                        
+                        <div class="field">
+                            <strong>Purchase Date:</strong> ${license.purchase_date || 'N/A'}
+                        </div>
+                        
+                        <div class="field">
+                            <strong>Expiration Date:</strong> ${license.expiration_date || 'N/A'}
+                        </div>
+                        
+                        <div class="field">
+                            <strong>Invoice No:</strong> ${license.invoice_no || 'N/A'}
+                        </div>
+                        
+                        <div class="field">
+                            <strong>Serial No:</strong> ${license.serial_no || 'N/A'}
+                        </div>
+                        
+                        <hr style="margin: 15px 0; border: none; border-top: 1px solid #ddd;">
+                        
+                        <h4>Calculated Values:</h4>
+                        <div class="field">
+                            <strong>Calculated Total (cost * qty):</strong> 
+                            <span class="highlight">${(license.cost_per_user || 0) * (license.quantity || 1)}</span>
+                        </div>
+                        
+                        <div class="field">
+                            <strong>Has total_cost_inr:</strong> 
+                            <span class="highlight">${license.total_cost_inr ? 'YES' : 'NO'}</span>
+                        </div>
+                        
+                        <div class="field">
+                            <strong>Has total_cost:</strong> 
+                            <span class="highlight">${license.total_cost ? 'YES' : 'NO'}</span>
+                        </div>
+                        
+                        <div style="margin-top: 10px; padding: 8px; background: #e7f3ff; border-radius: 4px;">
+                            <strong>Raw JSON:</strong>
+                            <pre style="font-size: 12px; margin: 5px 0;">${JSON.stringify(license, null, 2)}</pre>
+                        </div>
+                    </div>
+                `;
+            });
+            
+            resultsEl.innerHTML = html;
+        }
+        
+        // Auto-load data when page loads
+        window.addEventListener('load', fetchLicenseData);
+    </script>
+</body>
+</html>

@@ -1,0 +1,692 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reports Data Debug</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+            background-color: #f5f5f5;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .test-section {
+            margin: 20px 0;
+            padding: 15px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+        }
+        .btn {
+            padding: 10px 20px;
+            background: #007bff;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            margin: 5px;
+        }
+        .btn:hover {
+            background: #0056b3;
+        }
+        .error {
+            color: red;
+            background-color: #ffe6e6;
+            padding: 10px;
+            border-radius: 5px;
+            margin: 10px 0;
+        }
+        .success {
+            color: green;
+            background-color: #e6ffe6;
+            padding: 10px;
+            border-radius: 5px;
+            margin: 10px 0;
+        }
+        .warning {
+            color: orange;
+            background-color: #fff5e6;
+            padding: 10px;
+            border-radius: 5px;
+            margin: 10px 0;
+        }
+        .data-item {
+            border: 1px solid #ccc;
+            margin: 10px 0;
+            padding: 10px;
+            border-radius: 3px;
+            background: #f9f9f9;
+        }
+        pre {
+            background: #f4f4f4;
+            padding: 10px;
+            border-radius: 3px;
+            overflow-x: auto;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 10px 0;
+        }
+        th, td {
+            border: 1px solid #ddd;
+            padding: 8px;
+            text-align: left;
+        }
+        th {
+            background-color: #f2f2f2;
+        }
+        .highlight {
+            background-color: #ffff99;
+            padding: 2px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔍 Reports Data Debug Tool</h1>
+        <p>Testing reports functionality and data retrieval from the License Management System</p>
+        
+        <div class="test-section">
+            <h2>📊 API Connection Tests</h2>
+            <button onclick="testLicensesAPI()" class="btn">Test Licenses API</button>
+            <button onclick="testDashboardAPI()" class="btn">Test Dashboard API</button>
+            <button onclick="testNotificationAPI()" class="btn">Test Notification Settings API</button>
+            <div id="api-results"></div>
+        </div>
+        
+        <div class="test-section">
+            <h2>📈 Reports Data Processing Test</h2>
+            <button onclick="testReportsLogic()" class="btn">Test Reports Logic</button>
+            <div id="reports-results"></div>
+        </div>
+        
+        <div class="test-section">
+            <h2>📋 License Data Analysis</h2>
+            <button onclick="analyzeLicenseData()" class="btn">Analyze License Data</button>
+            <div id="analysis-results"></div>
+        </div>
+        
+        <div class="test-section">
+            <h2>🔔 Notification Settings Test</h2>
+            <button onclick="testNotificationSettings()" class="btn">Test Notification Settings</button>
+            <div id="notification-results"></div>
+        </div>
+    </div>
+
+    <script>
+        let globalLicenseData = [];
+        
+        async function testLicensesAPI() {
+            const resultsDiv = document.getElementById('api-results');
+            resultsDiv.innerHTML = '<p>🔄 Testing licenses API...</p>';
+            
+            try {
+                // Determine the correct API URL based on current domain
+                let apiUrl = '/api/licenses.php';
+                
+                // Check if we're on cybaemtech.net or in lms subdirectory
+                if (window.location.hostname.includes('cybaemtech.net')) {
+                    apiUrl = '/lms/api/licenses.php';
+                } else if (window.location.pathname.startsWith('/lms/')) {
+                    apiUrl = '/lms/api/licenses.php';
+                }
+                
+                console.log('Testing API URL:', apiUrl);
+                
+                const response = await fetch(apiUrl, {
+                    method: 'GET',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                });
+                
+                console.log('Licenses API Response Status:', response.status);
+                
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}. Tried URL: ${apiUrl}`);
+                }
+                
+                const data = await response.json();
+                console.log('Licenses API Full Response:', data);
+                
+                if (data.success && data.data) {
+                    globalLicenseData = data.data;
+                    resultsDiv.innerHTML = `
+                        <div class="success">
+                            ✅ Licenses API Success
+                            <br>Total Licenses: ${data.data.length}
+                            <br>Sample Data Available: ${data.data.length > 0 ? 'Yes' : 'No'}
+                        </div>
+                        <details>
+                            <summary>Click to view raw response</summary>
+                            <pre>${JSON.stringify(data, null, 2)}</pre>
+                        </details>
+                    `;
+                } else {
+                    resultsDiv.innerHTML = `
+                        <div class="warning">
+                            ⚠️ Licenses API returned unexpected format
+                            <pre>${JSON.stringify(data, null, 2)}</pre>
+                        </div>
+                    `;
+                }
+            } catch (error) {
+                console.error('Licenses API Error:', error);
+                resultsDiv.innerHTML = `
+                    <div class="error">
+                        ❌ Error testing licenses API: ${error.message}
+                    </div>
+                `;
+            }
+        }
+        
+        async function testDashboardAPI() {
+            const resultsDiv = document.getElementById('api-results');
+            resultsDiv.innerHTML += '<p>🔄 Testing dashboard API...</p>';
+            
+            try {
+                // Determine the correct API URL
+                let apiUrl = '/api/dashboard_data.php';
+                
+                if (window.location.hostname.includes('cybaemtech.net')) {
+                    apiUrl = '/lms/api/dashboard_data.php';
+                } else if (window.location.pathname.startsWith('/lms/')) {
+                    apiUrl = '/lms/api/dashboard_data.php';
+                }
+                
+                const response = await fetch(apiUrl, {
+                    method: 'GET',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                });
+                
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}. Tried URL: ${apiUrl}`);
+                }
+                
+                const data = await response.json();
+                console.log('Dashboard API Response:', data);
+                
+                resultsDiv.innerHTML += `
+                    <div class="success">
+                        ✅ Dashboard API Success
+                        <br>Data Structure: ${data.success ? 'Valid' : 'Invalid'}
+                    </div>
+                    <details>
+                        <summary>Click to view dashboard response</summary>
+                        <pre>${JSON.stringify(data, null, 2)}</pre>
+                    </details>
+                `;
+            } catch (error) {
+                console.error('Dashboard API Error:', error);
+                resultsDiv.innerHTML += `
+                    <div class="error">
+                        ❌ Error testing dashboard API: ${error.message}
+                    </div>
+                `;
+            }
+        }
+        
+        async function testNotificationAPI() {
+            const resultsDiv = document.getElementById('api-results');
+            resultsDiv.innerHTML += '<p>🔄 Testing notification settings API...</p>';
+            
+            try {
+                // Determine the correct API URL
+                let apiUrl = '/api/notification_settings.php';
+                
+                if (window.location.hostname.includes('cybaemtech.net')) {
+                    apiUrl = '/lms/api/notification_settings.php';
+                } else if (window.location.pathname.startsWith('/lms/')) {
+                    apiUrl = '/lms/api/notification_settings.php';
+                }
+                
+                // Test GET
+                const getResponse = await fetch(apiUrl, {
+                    method: 'GET',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                });
+                
+                if (!getResponse.ok) {
+                    throw new Error(`HTTP error! status: ${getResponse.status}. Tried URL: ${apiUrl}`);
+                }
+                
+                const getData = await getResponse.json();
+                console.log('Notification Settings GET Response:', getData);
+                
+                resultsDiv.innerHTML += `
+                    <div class="success">
+                        ✅ Notification Settings API GET Success
+                        <br>Settings Found: ${getData.success ? 'Yes' : 'No'}
+                    </div>
+                    <details>
+                        <summary>Click to view notification settings response</summary>
+                        <pre>${JSON.stringify(getData, null, 2)}</pre>
+                    </details>
+                `;
+            } catch (error) {
+                console.error('Notification Settings API Error:', error);
+                resultsDiv.innerHTML += `
+                    <div class="error">
+                        ❌ Error testing notification settings API: ${error.message}
+                    </div>
+                `;
+            }
+        }
+        
+        async function testReportsLogic() {
+            const resultsDiv = document.getElementById('reports-results');
+            
+            if (globalLicenseData.length === 0) {
+                resultsDiv.innerHTML = `
+                    <div class="warning">
+                        ⚠️ No license data available. Please run "Test Licenses API" first.
+                    </div>
+                `;
+                return;
+            }
+            
+            resultsDiv.innerHTML = '<p>🔄 Processing reports logic...</p>';
+            
+            try {
+                // Simulate the reports processing logic
+                const purchases = globalLicenseData;
+                const monthlyData = processMonthlyData(purchases);
+                const vendorData = processVendorData(purchases);
+                const renewalData = processRenewalData(purchases);
+                
+                resultsDiv.innerHTML = `
+                    <div class="success">
+                        ✅ Reports Processing Complete
+                    </div>
+                    
+                    <h3>📊 Monthly Data (${monthlyData.length} months)</h3>
+                    <table>
+                        <tr>
+                            <th>Month</th>
+                            <th>Total Cost INR</th>
+                            <th>Total Cost USD</th>
+                            <th>Licenses</th>
+                            <th>Purchases</th>
+                        </tr>
+                        ${monthlyData.map(data => `
+                            <tr>
+                                <td>${data.month}</td>
+                                <td>₹${data.totalCostINR.toLocaleString()}</td>
+                                <td>$${data.totalCost.toLocaleString()}</td>
+                                <td>${data.licenses}</td>
+                                <td>${data.purchases}</td>
+                            </tr>
+                        `).join('')}
+                    </table>
+                    
+                    <h3>🏢 Vendor Data (${vendorData.length} vendors)</h3>
+                    <table>
+                        <tr>
+                            <th>Vendor</th>
+                            <th>Total Cost INR</th>
+                            <th>Total Cost USD</th>
+                            <th>Licenses</th>
+                        </tr>
+                        ${vendorData.map(data => `
+                            <tr>
+                                <td>${data.vendor}</td>
+                                <td>₹${data.totalCostINR.toLocaleString()}</td>
+                                <td>$${data.totalCost.toLocaleString()}</td>
+                                <td>${data.licenses}</td>
+                            </tr>
+                        `).join('')}
+                    </table>
+                    
+                    <h3>🔔 Renewal Data</h3>
+                    <table>
+                        <tr>
+                            <th>Status</th>
+                            <th>Count</th>
+                            <th>Total Renewal Cost</th>
+                        </tr>
+                        <tr>
+                            <td>Active</td>
+                            <td>${renewalData.active.length}</td>
+                            <td>-</td>
+                        </tr>
+                        <tr>
+                            <td>Expiring Soon</td>
+                            <td>${renewalData.expiringSoon.length}</td>
+                            <td>₹${renewalData.totalRenewalCostINR.toLocaleString()} / $${renewalData.totalRenewalCostUSD.toLocaleString()}</td>
+                        </tr>
+                        <tr>
+                            <td>Expired</td>
+                            <td>${renewalData.expired.length}</td>
+                            <td>-</td>
+                        </tr>
+                    </table>
+                `;
+                
+            } catch (error) {
+                console.error('Reports Processing Error:', error);
+                resultsDiv.innerHTML = `
+                    <div class="error">
+                        ❌ Error processing reports: ${error.message}
+                    </div>
+                `;
+            }
+        }
+        
+        async function analyzeLicenseData() {
+            const resultsDiv = document.getElementById('analysis-results');
+            
+            if (globalLicenseData.length === 0) {
+                resultsDiv.innerHTML = `
+                    <div class="warning">
+                        ⚠️ No license data available. Please run "Test Licenses API" first.
+                    </div>
+                `;
+                return;
+            }
+            
+            resultsDiv.innerHTML = '<p>🔄 Analyzing license data...</p>';
+            
+            try {
+                const licenses = globalLicenseData;
+                let analysis = {
+                    totalCount: licenses.length,
+                    withTotalCostINR: 0,
+                    withTotalCost: 0,
+                    withBothCosts: 0,
+                    withNoCosts: 0,
+                    currencyDistribution: {},
+                    dataQuality: []
+                };
+                
+                licenses.forEach((license, index) => {
+                    const hasTotalCostINR = license.total_cost_inr && license.total_cost_inr > 0;
+                    const hasTotalCost = license.total_cost && license.total_cost > 0;
+                    const currency = license.currency_code || 'Unknown';
+                    
+                    if (hasTotalCostINR) analysis.withTotalCostINR++;
+                    if (hasTotalCost) analysis.withTotalCost++;
+                    if (hasTotalCostINR && hasTotalCost) analysis.withBothCosts++;
+                    if (!hasTotalCostINR && !hasTotalCost) analysis.withNoCosts++;
+                    
+                    analysis.currencyDistribution[currency] = (analysis.currencyDistribution[currency] || 0) + 1;
+                    
+                    // Data quality check
+                    if (!hasTotalCostINR && !hasTotalCost) {
+                        analysis.dataQuality.push({
+                            index: index + 1,
+                            id: license.id,
+                            tool_name: license.tool_name,
+                            issue: 'No total cost data',
+                            cost_per_user: license.cost_per_user,
+                            quantity: license.quantity,
+                            calculated: (license.cost_per_user || 0) * (license.quantity || 1)
+                        });
+                    }
+                });
+                
+                resultsDiv.innerHTML = `
+                    <div class="success">
+                        ✅ License Data Analysis Complete
+                    </div>
+                    
+                    <h3>📊 Data Overview</h3>
+                    <table>
+                        <tr><th>Metric</th><th>Count</th><th>Percentage</th></tr>
+                        <tr><td>Total Licenses</td><td>${analysis.totalCount}</td><td>100%</td></tr>
+                        <tr><td>With total_cost_inr</td><td class="highlight">${analysis.withTotalCostINR}</td><td>${((analysis.withTotalCostINR/analysis.totalCount)*100).toFixed(1)}%</td></tr>
+                        <tr><td>With total_cost</td><td class="highlight">${analysis.withTotalCost}</td><td>${((analysis.withTotalCost/analysis.totalCount)*100).toFixed(1)}%</td></tr>
+                        <tr><td>With both costs</td><td>${analysis.withBothCosts}</td><td>${((analysis.withBothCosts/analysis.totalCount)*100).toFixed(1)}%</td></tr>
+                        <tr><td>With no costs</td><td style="color: red;">${analysis.withNoCosts}</td><td style="color: red;">${((analysis.withNoCosts/analysis.totalCount)*100).toFixed(1)}%</td></tr>
+                    </table>
+                    
+                    <h3>💱 Currency Distribution</h3>
+                    <table>
+                        <tr><th>Currency</th><th>Count</th></tr>
+                        ${Object.entries(analysis.currencyDistribution).map(([currency, count]) => `
+                            <tr><td>${currency}</td><td>${count}</td></tr>
+                        `).join('')}
+                    </table>
+                    
+                    ${analysis.dataQuality.length > 0 ? `
+                        <h3>⚠️ Data Quality Issues (${analysis.dataQuality.length} issues)</h3>
+                        <table>
+                            <tr><th>Index</th><th>ID</th><th>Tool Name</th><th>Issue</th><th>Cost per User</th><th>Quantity</th><th>Calculated Total</th></tr>
+                            ${analysis.dataQuality.map(item => `
+                                <tr>
+                                    <td>${item.index}</td>
+                                    <td>${item.id}</td>
+                                    <td>${item.tool_name}</td>
+                                    <td style="color: red;">${item.issue}</td>
+                                    <td>${item.cost_per_user}</td>
+                                    <td>${item.quantity}</td>
+                                    <td style="background: yellow;">${item.calculated}</td>
+                                </tr>
+                            `).join('')}
+                        </table>
+                    ` : '<div class="success">✅ No data quality issues found</div>'}
+                `;
+                
+            } catch (error) {
+                console.error('License Analysis Error:', error);
+                resultsDiv.innerHTML = `
+                    <div class="error">
+                        ❌ Error analyzing license data: ${error.message}
+                    </div>
+                `;
+            }
+        }
+        
+        async function testNotificationSettings() {
+            const resultsDiv = document.getElementById('notification-results');
+            resultsDiv.innerHTML = '<p>🔄 Testing notification settings functionality...</p>';
+            
+            try {
+                // Determine the correct API URL
+                let apiUrl = '/api/notification_settings.php';
+                
+                if (window.location.hostname.includes('cybaemtech.net')) {
+                    apiUrl = '/lms/api/notification_settings.php';
+                } else if (window.location.pathname.startsWith('/lms/')) {
+                    apiUrl = '/lms/api/notification_settings.php';
+                }
+                
+                // Test GET first
+                const getResponse = await fetch(apiUrl, {
+                    method: 'GET'
+                });
+                const getResult = await getResponse.json();
+                
+                // Test POST (update)
+                const testSettings = {
+                    email_notifications_enabled: true,
+                    notification_days: [30, 15, 5, 1],
+                    notification_time: '09:30',
+                    timezone: 'Asia/Kolkata'
+                };
+                
+                const postResponse = await fetch(apiUrl, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(testSettings)
+                });
+                const postResult = await postResponse.json();
+                
+                // Test GET again to verify persistence
+                const getResponse2 = await fetch(apiUrl, {
+                    method: 'GET'
+                });
+                const getResult2 = await getResponse2.json();
+                
+                resultsDiv.innerHTML = `
+                    <div class="success">
+                        ✅ Notification Settings Test Complete
+                    </div>
+                    
+                    <h3>📥 Initial GET Result</h3>
+                    <pre>${JSON.stringify(getResult, null, 2)}</pre>
+                    
+                    <h3>📤 POST (Save) Result</h3>
+                    <pre>${JSON.stringify(postResult, null, 2)}</pre>
+                    
+                    <h3>📥 Final GET Result (Persistence Check)</h3>
+                    <pre>${JSON.stringify(getResult2, null, 2)}</pre>
+                    
+                    <div class="${getResult2.success && JSON.stringify(getResult2.data.notification_time) === '"09:30"' ? 'success' : 'error'}">
+                        ${getResult2.success && JSON.stringify(getResult2.data.notification_time) === '"09:30"' ? 
+                            '✅ Settings persistence working correctly!' : 
+                            '❌ Settings persistence may have issues'}
+                    </div>
+                `;
+                
+            } catch (error) {
+                console.error('Notification Settings Test Error:', error);
+                resultsDiv.innerHTML = `
+                    <div class="error">
+                        ❌ Error testing notification settings: ${error.message}
+                    </div>
+                `;
+            }
+        }
+        
+        // Helper functions for reports processing
+        function getCostAndCurrency(purchase) {
+            let amount = 0;
+            let currency = purchase.currency_code || 'USD';
+            
+            if (currency === 'INR') {
+                amount = purchase.total_cost_inr > 0 ? purchase.total_cost_inr : purchase.total_cost;
+            } else {
+                amount = purchase.total_cost > 0 ? purchase.total_cost : purchase.total_cost_inr;
+                if (purchase.total_cost === 0 && purchase.total_cost_inr > 0) currency = 'INR';
+            }
+            
+            if (purchase.total_cost_inr > 0) {
+                amount = purchase.total_cost_inr;
+                currency = 'INR';
+            } else if (purchase.total_cost > 0) {
+                amount = purchase.total_cost;
+                currency = 'USD';
+            }
+            
+            return { amount, currency };
+        }
+        
+        function processMonthlyData(purchases) {
+            const monthlyMap = new Map();
+            const now = new Date();
+            const sixMonthsAgo = new Date(now.getFullYear(), now.getMonth() - 6, 1);
+            
+            purchases.forEach(purchase => {
+                const purchaseDate = new Date(purchase.purchase_date);
+                if (purchaseDate < sixMonthsAgo) return;
+                
+                const monthKey = purchaseDate.toLocaleDateString('en-US', { month: 'short', year: 'numeric' });
+                const { amount, currency } = getCostAndCurrency(purchase);
+                
+                const monthData = monthlyMap.get(monthKey) || {
+                    month: monthKey,
+                    totalCost: 0,
+                    totalCostINR: 0,
+                    licenses: 0,
+                    purchases: 0
+                };
+                
+                if (currency === 'INR') {
+                    monthData.totalCostINR += amount;
+                } else {
+                    monthData.totalCost += amount;
+                }
+                monthData.licenses += purchase.quantity;
+                monthData.purchases += 1;
+                monthlyMap.set(monthKey, monthData);
+            });
+            
+            return Array.from(monthlyMap.values());
+        }
+        
+        function processVendorData(purchases) {
+            const vendorMap = new Map();
+            
+            purchases.forEach(purchase => {
+                const vendorKey = purchase.vendor || 'Unknown';
+                const { amount, currency } = getCostAndCurrency(purchase);
+                
+                const vendorStats = vendorMap.get(vendorKey) || {
+                    vendor: vendorKey,
+                    totalCost: 0,
+                    totalCostINR: 0,
+                    licenses: 0
+                };
+                
+                if (currency === 'INR') {
+                    vendorStats.totalCostINR += amount;
+                } else {
+                    vendorStats.totalCost += amount;
+                }
+                vendorStats.licenses += purchase.quantity;
+                vendorMap.set(vendorKey, vendorStats);
+            });
+            
+            return Array.from(vendorMap.values()).sort((a, b) => b.totalCostINR - a.totalCostINR);
+        }
+        
+        function processRenewalData(purchases) {
+            const now = new Date();
+            const thirtyDaysFromNow = new Date(now.getTime() + (30 * 24 * 60 * 60 * 1000));
+            
+            const expired = [];
+            const expiringSoon = [];
+            const active = [];
+            let totalRenewalCostINR = 0;
+            let totalRenewalCostUSD = 0;
+            
+            purchases.forEach(purchase => {
+                const expirationDate = new Date(purchase.expiration_date);
+                
+                if (expirationDate < now) {
+                    expired.push(purchase);
+                } else if (expirationDate <= thirtyDaysFromNow) {
+                    expiringSoon.push(purchase);
+                    const { amount, currency } = getCostAndCurrency(purchase);
+                    if (currency === 'INR') {
+                        totalRenewalCostINR += amount;
+                    } else {
+                        totalRenewalCostUSD += amount;
+                    }
+                } else {
+                    active.push(purchase);
+                }
+            });
+            
+            return {
+                expired,
+                expiringSoon,
+                active,
+                totalRenewalCostINR,
+                totalRenewalCostUSD
+            };
+        }
+        
+        // Auto-run connection tests when page loads
+        window.addEventListener('load', () => {
+            testLicensesAPI();
+        });
+    </script>
+</body>
+</html>

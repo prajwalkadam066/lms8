@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Currency Conversion Fixed</title>YPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Currency Format Test</title>
+</head>
+<body>
+    <h1>Currency Formatting Test</h1>
+    <div id="results"></div>
+
+    <script>
+        // Test data similar to our license structure
+        const testLicenses = [
+            {
+                id: "1",
+                tool_name: "VS Code Pro",
+                cost_per_user: 100.50,
+                quantity: 5,
+                total_cost: 502.50,
+                currency_code: "USD"
+            },
+            {
+                id: "2", 
+                tool_name: "Photoshop License",
+                cost_per_user: 8000,
+                quantity: 3,
+                total_cost: 24000,
+                currency_code: "INR"
+            },
+            {
+                id: "3",
+                tool_name: "Office 365",
+                cost_per_user: 85.75,
+                quantity: 10,
+                total_cost: 857.50,
+                currency_code: "EUR"
+            }
+        ];
+
+        // Format functions (copied from our React component)
+        const formatTotalCost = (purchase) => {
+            const currency = purchase.currency_code || 'INR';
+            const amount = purchase.total_cost || 0;
+            
+            const symbols = {
+                'INR': '₹',
+                'USD': '$',
+                'EUR': '€',
+                'AED': 'د.إ'
+            };
+            
+            const symbol = symbols[currency] || currency;
+            return `${symbol}${amount.toLocaleString('en-US', { minimumFractionDigits: 2 })}`;
+        };
+
+        const formatCostPerUser = (purchase) => {
+            const currency = purchase.currency_code || 'INR';
+            const amount = purchase.cost_per_user || 0;
+            
+            const symbols = {
+                'INR': '₹',
+                'USD': '$',
+                'EUR': '€',
+                'AED': 'د.إ'
+            };
+            
+            const symbol = symbols[currency] || currency;
+            return `${symbol}${amount.toLocaleString('en-US', { minimumFractionDigits: 2 })}`;
+        };
+
+        // Display results
+        const resultsDiv = document.getElementById('results');
+        let html = '<table border="1" style="border-collapse: collapse; width: 100%;">';
+        html += '<tr><th>Tool Name</th><th>Cost per User</th><th>Quantity</th><th>Total Cost</th><th>Currency</th></tr>';
+        
+        testLicenses.forEach(license => {
+            html += `<tr>
+                <td>${license.tool_name}</td>
+                <td><strong>${formatCostPerUser(license)}</strong></td>
+                <td>${license.quantity}</td>
+                <td><strong>${formatTotalCost(license)}</strong></td>
+                <td>${license.currency_code}</td>
+            </tr>`;
+        });
+        
+        html += '</table>';
+        html += '<br><h3>✅ Expected Results:</h3>';
+        html += '<ul>';
+        html += '<li>VS Code Pro: Cost per User = <strong>$100.50</strong>, Total Cost = <strong>$502.50</strong></li>';
+        html += '<li>Photoshop: Cost per User = <strong>₹8,000.00</strong>, Total Cost = <strong>₹24,000.00</strong></li>';
+        html += '<li>Office 365: Cost per User = <strong>€85.75</strong>, Total Cost = <strong>€857.50</strong></li>';
+        html += '</ul>';
+        
+        resultsDiv.innerHTML = html;
+    </script>
+</body>
+</html>
